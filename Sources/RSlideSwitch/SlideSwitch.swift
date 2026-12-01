@@ -10,7 +10,15 @@ import Combine
 
 public struct SlideSwitch<Label: View>: View {
     @Binding public var isOn: Bool
+    /// Color of the track and the arrow.
+    public var tint: Color
     public var label: () -> Label
+    
+    public init(isOn: Binding<Bool>, tint: Color = .orange, @ViewBuilder label: @escaping () -> Label) {
+        self._isOn = isOn
+        self.tint = tint
+        self.label = label
+    }
     
     @State private var progress: CGFloat = 0
     public var body: some View {
@@ -43,7 +51,7 @@ public struct SlideSwitch<Label: View>: View {
             
             ZStack {
                 Capsule()
-                    .foregroundStyle(Color.orange)
+                    .foregroundStyle(tint)
                     .frame(width: !isOn ? geometry.size.width : geometry.size.height)
                 
                 ZStack {
@@ -52,7 +60,7 @@ public struct SlideSwitch<Label: View>: View {
                     Image(systemName: "arrow.right")
                         .font(.system(size: 18, weight: .semibold))
                 }
-                .foregroundStyle(.orange)
+                .foregroundStyle(tint)
                 .rotationEffect(.degrees(-mapToValue(progress: progress, rangeMin: 0, rangeMax: 180)))
                 .offset(x: mapToValue(progress: progress, rangeMin: baseOffset, rangeMax: -baseOffset))
                 .scaleEffect(!isOn ? 1 : 0)
@@ -97,9 +105,15 @@ public func mapToValue(progress: CGFloat, rangeMin: CGFloat, rangeMax: CGFloat) 
 
 
 public struct SlideSwitchToggleStyle: ToggleStyle {
-    public init() {}
+    /// Color of the track and the arrow.
+    public var tint: Color
+    
+    public init(tint: Color = .orange) {
+        self.tint = tint
+    }
+    
     public func makeBody(configuration: Configuration) -> some View {
-        let slideSwitch = SlideSwitch(isOn: configuration.$isOn) {
+        let slideSwitch = SlideSwitch(isOn: configuration.$isOn, tint: tint) {
             configuration.label
         }
         return slideSwitch
